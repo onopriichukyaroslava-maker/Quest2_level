@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кардамончик — Етап 2 | Пряничкокрай</title>
+  <style>
+    :root {
+      --bg: #0e1f18;
+      --card: #193328;
+      --card-soft: #224436;
+      --text: #fff8eb;
+      --muted: #cde0d6;
+      --accent-red: #d62828;
+      --accent-gold: #f4c45d;
+      --ok: #6fd39b;
+      --fail: #ff6b6b;
+      --border: rgba(255, 248, 235, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1f4234 0%, var(--bg) 68%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .badge {
+      align-self: flex-start;
+      background: rgba(214, 40, 40, 0.22);
+      color: #ffd166;
+      border: 1px solid rgba(244, 196, 93, 0.5);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .stage-box {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(244, 196, 93, 0.45);
+      background: #09130f;
+      aspect-ratio: 3 / 4;
+      max-height: 390px;
+      width: 100%;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+      cursor: pointer;
+    }
+
+    .stage-box.flash {
+      border-color: #fff0a8;
+      box-shadow:
+        0 0 0 6px rgba(244, 196, 93, 0.55),
+        0 0 46px rgba(255, 224, 120, 0.9),
+        inset 0 0 38px rgba(255, 232, 140, 0.45);
+      transform: scale(1.015);
+    }
+
+    .stage-box.hit {
+      border-color: var(--ok);
+      box-shadow: 0 0 0 5px rgba(111, 211, 155, 0.45);
+    }
+
+    .stage-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.12s ease;
+    }
+
+    .stage-box.flash img.css-glow {
+      filter: brightness(1.24) contrast(1.1) saturate(1.28) drop-shadow(0 0 18px rgba(255, 225, 125, 0.95));
+    }
+
+    .pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(14, 31, 24, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--accent-gold);
+      display: none;
+    }
+
+    .pill.active {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(14, 31, 24, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 76px;
+      font-weight: 900;
+      color: var(--accent-gold);
+      text-shadow: 0 6px 24px rgba(214, 40, 40, 0.85);
+    }
+
+    .countdown-overlay.show {
+      display: flex;
+    }
+
+    .score-card {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .score-counter {
+      color: var(--accent-gold);
+      font-size: 16px;
+    }
+
+    .score-bar-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-gold), var(--ok));
+      transition: width 0.2s ease;
+    }
+
+    .beats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .beat-dot {
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--muted);
+      transition: 0.15s ease;
+    }
+
+    .beat-dot.done {
+      background: rgba(111, 211, 155, 0.25);
+      border-color: var(--ok);
+      color: var(--ok);
+      box-shadow: 0 0 12px rgba(111, 211, 155, 0.35);
+    }
+
+    .panel {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .prompt-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .prompt-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .meter-wrap {
+      width: 100%;
+      height: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-red));
+      transition: width 0.06s linear;
+    }
+
+    .sensitivity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sensitivity input { flex: 1; accent-color: var(--accent-gold); }
+
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      flex: 1 1 100%;
+      background: linear-gradient(135deg, var(--accent-red), #e85d04);
+      color: var(--text);
+    }
+
+    .btn-secondary {
+      flex: 1 1 100%;
+      background: var(--accent-gold);
+      color: #0e1f18;
+    }
+
+    .btn-ghost {
+      flex: 1 1 100%;
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      font-size: 13px;
+      padding: 10px;
+    }
+
+    .result-card {
+      display: none;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .result-card.show {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .win-card {
+      background: rgba(111, 211, 155, 0.14);
+      border: 1px solid rgba(111, 211, 155, 0.45);
+    }
+
+    .win-card h2 {
+      margin: 0;
+      color: var(--ok);
+      font-size: 22px;
+    }
+
+    .fail-card {
+      background: rgba(255, 107, 107, 0.14);
+      border: 1px solid rgba(255, 107, 107, 0.5);
+    }
+
+    .fail-card h2 {
+      margin: 0;
+      color: var(--fail);
+      font-size: 22px;
+    }
+
+    .result-card p {
+      margin: 0;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <span class="badge">Пряничкокрай • Етап 2 з 3</span>
+      <h1>Кардамончик</h1>
+      <p class="subtitle">Встигніть зробити 5 правильних плесків, коли пряничок світиться — інакше рівень не зарахується!</p>
+    </header>
+
+    <section class="stage-box" id="stageBox" title="Можна також тапнути, коли пряничок світиться">
+      <img id="characterImg" class="css-glow" src="./kardamon/kardamon_closed.jpg" alt="Кардамончик" />
+      <div id="pill" class="pill">● Говорить</div>
+      <div id="countdownOverlay" class="countdown-overlay">3</div>
+    </section>
+
+    <section class="score-card" aria-label="Шкала правильних плескань">
+      <div class="score-top">
+        <span>Правильні плескання</span>
+        <span class="score-counter" id="scoreCounter">0 / 5</span>
+      </div>
+      <div class="score-bar-track">
+        <div class="score-bar-fill" id="scoreBarFill"></div>
+      </div>
+      <div class="beats">
+        <div class="beat-dot" id="dot0">1</div>
+        <div class="beat-dot" id="dot1">2</div>
+        <div class="beat-dot" id="dot2">3</div>
+        <div class="beat-dot" id="dot3">4</div>
+        <div class="beat-dot" id="dot4">5</div>
+      </div>
+    </section>
+
+    <section class="panel" id="gamePanel">
+      <p class="prompt-title" id="promptTitle">Натисніть «Почати перевірку»</p>
+      <p class="prompt-sub" id="promptSub">Спроб спалахів залишилось: 10</p>
+
+      <div class="meter-wrap" title="Сплеск звуку мікрофона">
+        <div class="meter-fill" id="meterFill"></div>
+      </div>
+
+      <div class="sensitivity">
+        <span>Чутливість плесків</span>
+        <input id="clapRange" type="range" min="10" max="60" value="24" />
+        <span id="clapVal">24</span>
+      </div>
+
+      <div class="status" id="statusText">Очікуємо старт…</div>
+    </section>
+
+    <section class="result-card win-card" id="winCard">
+      <h2>Етап 2 пройдено!</h2>
+      <p>
+        Ритм у вас залізний! Рухайтеся до третьої NFC-мітки та шукайте <strong>Імбирочку</strong>!
+      </p>
+      <button class="btn-secondary" id="restartWinBtn" type="button">Пройти ще раз</button>
+    </section>
+
+    <section class="result-card fail-card" id="failCard">
+      <h2>Рівень не зараховано</h2>
+      <p id="failText">
+        Ви зробили менше ніж 5 правильних плескань у потрібний момент. Спробуйте ще раз!
+      </p>
+      <button class="btn-secondary" id="restartFailBtn" type="button">Пройти ще раз</button>
+    </section>
+
+    <div class="controls">
+      <button class="btn-primary" id="startBtn" type="button">Почати перевірку</button>
+      <button class="btn-ghost" id="fallbackBtn" type="button">Запасний варіант</button>
+    </div>
+  </main>
+
+  <audio id="audioIntro" src="./kardamon/kardamon_1.wav" preload="auto"></audio>
+  <audio id="audioOutro" src="./kardamon/kardamon_2.wav" preload="auto"></audio>
+
+  <script>
+    const TARGET_HITS = 5;
+    const MAX_FLASHES = 10;
+
+    const IMG_VARIANTS = {
+      closed: ["./kardamon/kardamon_closed.jpg", "./kardamon/kardamon_closed.jpeg", "./kardamon/kardamon_closed.png"],
+      open: ["./kardamon/kardamon_open.jpg", "./kardamon/kardamon_open.jpeg", "./kardamon/kardamon_open.png"],
+      glow: ["./kardamon/kardamon_glow.jpg", "./kardamon/kardamon_glow.jpeg", "./kardamon/kardamon_glow.png"]
+    };
+
+    const stageBox = document.getElementById("stageBox");
+    const imgEl = document.getElementById("characterImg");
+    const pillEl = document.getElementById("pill");
+    const countdownOverlay = document.getElementById("countdownOverlay");
+    const scoreCounter = document.getElementById("scoreCounter");
+    const scoreBarFill = document.getElementById("scoreBarFill");
+    const promptTitle = document.getElementById("promptTitle");
+    const promptSub = document.getElementById("promptSub");
+    const meterFill = document.getElementById("meterFill");
+    const statusText = document.getElementById("statusText");
+    const startBtn = document.getElementById("startBtn");
+    const fallbackBtn = document.getElementById("fallbackBtn");
+    const restartWinBtn = document.getElementById("restartWinBtn");
+    const restartFailBtn = document.getElementById("restartFailBtn");
+    const gamePanel = document.getElementById("gamePanel");
+    const winCard = document.getElementById("winCard");
+    const failCard = document.getElementById("failCard");
+    const failText = document.getElementById("failText");
+    const clapRange = document.getElementById("clapRange");
+    const clapVal = document.getElementById("clapVal");
+
+    const audioIntro = document.getElementById("audioIntro");
+    const audioOutro = document.getElementById("audioOutro");
+
+    let resolvedClosed = IMG_VARIANTS.closed[0];
+    let resolvedOpen = IMG_VARIANTS.open[0];
+    let resolvedGlow = null;
+    let sessionToken = 0;
+    let hits = 0;
+    let flashesUsed = 0;
+    let isPlaying = false;
+    let isEnded = false;
+    let isFlashWindow = false;
+    let lastHitAt = 0;
+    let prevRms = 0;
+    let mouthTimer = null;
+    let mouthOpen = false;
+    let beatTimeout = null;
+    let flashEndTimeout = null;
+    let audioCtx = null;
+    let analyser = null;
+    let micStream = null;
+    let rafId = null;
+
+    clapRange.addEventListener("input", () => {
+      clapVal.textContent = clapRange.value;
+    });
+
+    function resolveImage(variants, onFound) {
+      let i = 0;
+      const probe = new Image();
+      probe.onload = () => onFound(variants[i]);
+      probe.onerror = () => {
+        i += 1;
+        if (i < variants.length) probe.src = variants[i];
+      };
+      probe.src = variants[i];
+    }
+
+    resolveImage(IMG_VARIANTS.closed, (src) => {
+      resolvedClosed = src;
+      if (!mouthOpen && !isFlashWindow) imgEl.src = src;
+    });
+    resolveImage(IMG_VARIANTS.open, (src) => {
+      resolvedOpen = src;
+    });
+    resolveImage(IMG_VARIANTS.glow, (src) => {
+      resolvedGlow = src;
+      imgEl.classList.remove("css-glow");
+    });
+
+    function syncVisualState() {
+      if (isFlashWindow) {
+        stageBox.classList.add("flash");
+        imgEl.src = resolvedGlow || (mouthOpen ? resolvedOpen : resolvedClosed);
+        return;
+      }
+      stageBox.classList.remove("flash");
+      imgEl.src = mouthOpen ? resolvedOpen : resolvedClosed;
+    }
+
+    function setMouth(open) {
+      mouthOpen = open;
+      syncVisualState();
+    }
+
+    function stopMouthAnimation() {
+      if (mouthTimer) {
+        clearInterval(mouthTimer);
+        mouthTimer = null;
+      }
+      pillEl.className = "pill";
+      mouthOpen = false;
+      syncVisualState();
+    }
+
+    function startMouthAnimation(audioEl) {
+      stopMouthAnimation();
+      pillEl.className = "pill active";
+      pillEl.textContent = "● Говорить";
+      mouthTimer = setInterval(() => {
+        if (audioEl && !audioEl.paused && !audioEl.ended) {
+          setMouth(!mouthOpen);
+        } else {
+          stopMouthAnimation();
+        }
+      }, 240);
+    }
+
+    function playAudio(audioEl, token) {
+      return new Promise((resolve) => {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+        startMouthAnimation(audioEl);
+        const done = () => {
+          audioEl.removeEventListener("ended", done);
+          audioEl.removeEventListener("error", done);
+          stopMouthAnimation();
+          resolve();
+        };
+        audioEl.addEventListener("ended", done);
+        audioEl.addEventListener("error", done);
+        audioEl.play().catch(done);
+        if (token !== sessionToken) done();
+      });
+    }
+
+    function sleep(ms, token) {
+      return new Promise((resolve) => {
+        setTimeout(() => resolve(token === sessionToken), ms);
+      });
+    }
+
+    async function countdown321(token) {
+      countdownOverlay.classList.add("show");
+      for (const n of ["3", "2", "1"]) {
+        if (token !== sessionToken) break;
+        countdownOverlay.textContent = n;
+        const ok = await sleep(850, token);
+        if (!ok) break;
+      }
+      countdownOverlay.classList.remove("show");
+      return token === sessionToken;
+    }
+
+    function updateScoreUI() {
+      scoreCounter.textContent = `${hits} / ${TARGET_HITS}`;
+      scoreBarFill.style.width = `${Math.min(100, (hits / TARGET_HITS) * 100)}%`;
+      for (let i = 0; i < TARGET_HITS; i++) {
+        document.getElementById(`dot${i}`).classList.toggle("done", i < hits);
+      }
+      const left = Math.max(0, MAX_FLASHES - flashesUsed);
+      promptSub.textContent = `Спроб спалахів залишилось: ${left}`;
+    }
+
+    function triggerChime(freq = 660, duration = 0.12) {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    async function setupMic() {
+      if (analyser) return true;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = audioCtx || new AudioContextClass();
+        const source = audioCtx.createMediaStreamSource(micStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        source.connect(analyser);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function stopMic() {
+      if (micStream) {
+        micStream.getTracks().forEach((t) => t.stop());
+        micStream = null;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      analyser = null;
+    }
+
+    function scheduleBeatCycle(token) {
+      if (!isPlaying || isEnded || token !== sessionToken) return;
+      const intervalMs = 1350;
+      const windowMs = 820;
+
+      beatTimeout = setTimeout(() => {
+        if (!isPlaying || isEnded || token !== sessionToken) return;
+
+        if (flashesUsed >= MAX_FLASHES) {
+          failStage(token);
+          return;
+        }
+
+        flashesUsed += 1;
+        updateScoreUI();
+
+        isFlashWindow = true;
+        syncVisualState();
+        statusText.textContent = "Пряничок світиться — плескайте!";
+        triggerChime(587, 0.1);
+
+        flashEndTimeout = setTimeout(() => {
+          isFlashWindow = false;
+          syncVisualState();
+
+          if (!isPlaying || isEnded || token !== sessionToken) return;
+
+          if (hits >= TARGET_HITS) {
+            finishStage(token);
+            return;
+          }
+
+          if (flashesUsed >= MAX_FLASHES) {
+            failStage(token);
+            return;
+          }
+
+          statusText.textContent = "Чекаємо наступного сяйва…";
+          scheduleBeatCycle(token);
+        }, windowMs);
+      }, intervalMs);
+    }
+
+    function registerHit(sourceLabel) {
+      if (!isPlaying || isEnded || !isFlashWindow) return;
+      const now = performance.now();
+      if (now - lastHitAt < 320) return;
+      lastHitAt = now;
+
+      hits += 1;
+      updateScoreUI();
+      triggerChime(880, 0.14);
+
+      isFlashWindow = false;
+      syncVisualState();
+      stageBox.classList.add("hit");
+      setTimeout(() => stageBox.classList.remove("hit"), 240);
+
+      statusText.textContent = `Зараховано (${sourceLabel}): ${hits} з ${TARGET_HITS}!`;
+
+      if (hits >= TARGET_HITS) {
+        finishStage(sessionToken);
+      }
+    }
+
+    function monitorClaps(token) {
+      if (!isPlaying || isEnded || token !== sessionToken) return;
+      if (analyser) {
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = (data[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / data.length);
+        const spike = Math.max(0, (rms - prevRms) * 420);
+        const level = Math.min(100, Math.round(Math.max(rms * 220, spike)));
+        prevRms = rms * 0.65 + prevRms * 0.35;
+
+        meterFill.style.width = `${level}%`;
+        if (isFlashWindow && spike >= Number(clapRange.value)) {
+          registerHit("плеск");
+        }
+      }
+      rafId = requestAnimationFrame(() => monitorClaps(token));
+    }
+
+    function stopActiveLoops() {
+      isPlaying = false;
+      isFlashWindow = false;
+      clearTimeout(beatTimeout);
+      clearTimeout(flashEndTimeout);
+      cancelAnimationFrame(rafId);
+      stopMic();
+      stopMouthAnimation();
+      countdownOverlay.classList.remove("show");
+      stageBox.classList.remove("flash", "hit");
+      meterFill.style.width = "0%";
+    }
+
+    function resetGameState() {
+      sessionToken += 1;
+      isEnded = false;
+      hits = 0;
+      flashesUsed = 0;
+      lastHitAt = 0;
+      prevRms = 0;
+      stopActiveLoops();
+      audioIntro.pause();
+      audioOutro.pause();
+      audioIntro.currentTime = 0;
+      audioOutro.currentTime = 0;
+      winCard.classList.remove("show");
+      failCard.classList.remove("show");
+      gamePanel.style.display = "flex";
+      startBtn.disabled = false;
+      promptTitle.textContent = "Натисніть «Почати перевірку»";
+      statusText.textContent = "Стан скинуто — готово до старту.";
+      updateScoreUI();
+    }
+
+    async function runStage() {
+      resetGameState();
+      const token = sessionToken;
+      startBtn.disabled = true;
+
+      promptTitle.textContent = "Слухаємо Кардамончика…";
+      statusText.textContent = "Запускаємо вступ…";
+      await playAudio(audioIntro, token);
+      if (token !== sessionToken) return;
+
+      const micOk = await setupMic();
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        try { audioCtx = new AudioContextClass(); } catch (_) {}
+      }
+
+      promptTitle.textContent = "Готуємось до ритму…";
+      const ready = await countdown321(token);
+      if (!ready) return;
+
+      isPlaying = true;
+      promptTitle.textContent = "Лови сяйво пряничка!";
+      statusText.textContent = micOk
+        ? "Плескайте або тапайте по картинці, коли вона світиться."
+        : "Мікрофон недоступний — тапайте по картинці, коли вона світиться.";
+
+      scheduleBeatCycle(token);
+      monitorClaps(token);
+    }
+
+    function failStage(token = sessionToken) {
+      if (token !== sessionToken) return;
+      isEnded = true;
+      stopActiveLoops();
+      startBtn.disabled = false;
+      gamePanel.style.display = "none";
+      failText.textContent = `Ви зробили ${hits} з ${TARGET_HITS} правильних плескань. Рівень не зараховано — спробуйте ще раз!`;
+      failCard.classList.add("show");
+      statusText.textContent = "Рівень не зараховано.";
+    }
+
+    async function finishStage(token = sessionToken) {
+      sessionToken = token;
+      isEnded = true;
+      stopActiveLoops();
+      startBtn.disabled = true;
+      gamePanel.style.display = "none";
+      winCard.classList.add("show");
+      statusText.textContent = "Етап успішно завершено.";
+
+      await playAudio(audioOutro, token);
+    }
+
+    startBtn.addEventListener("click", runStage);
+    restartWinBtn.addEventListener("click", runStage);
+    restartFailBtn.addEventListener("click", runStage);
+    fallbackBtn.addEventListener("click", () => finishStage(sessionToken + 1));
+
+    stageBox.addEventListener("click", () => {
+      if (!isPlaying || isEnded) return;
+      if (isFlashWindow) registerHit("тап");
+      else statusText.textContent = "Зачекайте, поки пряничок засвітиться — і тоді плескайте!";
+    });
+  </script>
+</body>
+</html>

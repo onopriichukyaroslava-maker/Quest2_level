@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Імбирочка — Етап 3 | Пряничкокрай</title>
+  <style>
+    :root {
+      --bg: #241012;
+      --card: #34171a;
+      --card-soft: #462024;
+      --text: #fff6ee;
+      --muted: #e9d2c7;
+      --ruby: #d62839;
+      --gold: #f4c45d;
+      --emerald: #2d936c;
+      --ok: #6fd39b;
+      --warn: #f08a65;
+      --fail: #ff6b6b;
+      --border: rgba(255, 246, 238, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #4f2226 0%, var(--bg) 68%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .badge {
+      align-self: flex-start;
+      background: rgba(214, 40, 57, 0.24);
+      color: var(--gold);
+      border: 1px solid rgba(244, 196, 93, 0.5);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .media-grid.with-cam {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 520px) {
+      .media-grid.with-cam {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-box,
+    .cam-box {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(244, 196, 93, 0.45);
+      background: #180a0c;
+      aspect-ratio: 3 / 4;
+      max-height: 320px;
+      width: 100%;
+    }
+
+    .cam-box { display: none; }
+    .cam-box.show { display: block; }
+
+    .stage-box img,
+    .cam-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cam-box video { transform: scaleX(-1); }
+
+    .pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(36, 16, 18, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--gold);
+      display: none;
+    }
+
+    .pill.active {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(36, 16, 18, 0.72);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--gold);
+      text-shadow: 0 6px 24px rgba(214, 40, 57, 0.85);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .countdown-overlay.show { display: flex; }
+    .countdown-pose { font-size: 16px; color: var(--text); font-weight: 800; letter-spacing: 0.3px; }
+    .countdown-num { font-size: 72px; font-weight: 900; line-height: 1; }
+    .countdown-note { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+    .rounds-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .step-chip {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .step-chip.current {
+      border-color: var(--gold);
+      background: rgba(214, 40, 57, 0.25);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .step-chip.done {
+      background: rgba(45, 147, 108, 0.25);
+      border-color: rgba(111, 211, 155, 0.65);
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .panel {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-question {
+      display: none;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .quiz-question.show { display: block; }
+
+    .quiz-options {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-options.show { display: flex; }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 246, 238, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--warn);
+      background: rgba(240, 138, 101, 0.22);
+    }
+
+    .option-btn.right {
+      border-color: var(--ok);
+      background: rgba(45, 147, 108, 0.32);
+    }
+
+    .explain-box {
+      display: none;
+      background: rgba(45, 147, 108, 0.16);
+      border: 1px solid rgba(111, 211, 155, 0.55);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      gap: 10px;
+    }
+
+    .explain-box.show {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .round-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .round-box.show { display: flex; }
+
+    .countdown {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--gold);
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .meter-wrap {
+      width: 100%;
+      height: 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald), var(--gold), var(--ruby));
+      transition: width 0.08s linear;
+    }
+
+    .sensitivity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sensitivity input { flex: 1; accent-color: var(--gold); }
+
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      flex: 1 1 100%;
+      background: linear-gradient(135deg, var(--ruby), var(--gold));
+      color: #1c0c0e;
+    }
+
+    .btn-secondary {
+      flex: 1 1 100%;
+      background: var(--gold);
+      color: #1c0c0e;
+    }
+
+    .btn-ghost {
+      flex: 1 1 100%;
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      font-size: 13px;
+      padding: 10px;
+    }
+
+    .result-card {
+      display: none;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .result-card.show {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .win-card {
+      background: rgba(45, 147, 108, 0.18);
+      border: 1px solid rgba(111, 211, 155, 0.5);
+    }
+
+    .win-card h2 {
+      margin: 0;
+      color: var(--ok);
+      font-size: 24px;
+    }
+
+    .fail-card {
+      background: rgba(255, 107, 107, 0.16);
+      border: 1px solid rgba(255, 107, 107, 0.55);
+    }
+
+    .fail-card h2 {
+      margin: 0;
+      color: var(--fail);
+      font-size: 23px;
+    }
+
+    .trophy-box {
+      background: rgba(244, 196, 93, 0.16);
+      border: 1px solid rgba(244, 196, 93, 0.5);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <span class="badge">Пряничкокрай • Етап 3 з 3 (Фінал)</span>
+      <h1>Імбирочка</h1>
+      <p class="subtitle">Бліц-перевірка та 3 раунди «завмри статуєю» перед камерою!</p>
+    </header>
+
+    <section class="media-grid" id="mediaGrid">
+      <div class="stage-box">
+        <img id="characterImg" src="./imbyr/imbyr_closed.jpg" alt="Імбирочка" />
+        <div id="speakingPill" class="pill">● Говорить</div>
+        <div id="countdownOverlay" class="countdown-overlay">
+          <div class="countdown-pose" id="countdownPose">Поза</div>
+          <div class="countdown-num" id="countdownNum">5</div>
+          <div class="countdown-note" id="countdownNote">Готуйте позу…</div>
+        </div>
+      </div>
+      <div class="cam-box" id="camBox">
+        <video id="camVideo" playsinline autoplay muted></video>
+        <div class="pill active" id="camPill">● Камера</div>
+      </div>
+    </section>
+
+    <section class="rounds-bar" aria-label="Прогрес етапу">
+      <div class="step-chip" id="step0">Бліц</div>
+      <div class="step-chip" id="step1">Переляканий</div>
+      <div class="step-chip" id="step2">Радісний</div>
+      <div class="step-chip" id="step3">Сонний</div>
+    </section>
+
+    <section class="panel" id="gamePanel">
+      <div id="phaseLabel" style="font-weight: 700; font-size: 16px;">Натисніть «Почати фінал»</div>
+
+      <div class="quiz-question" id="quizQuestion">
+        <strong>Запитання Імбирочки:</strong> Що найкраще зробити прянику, коли поруч з’являється хтось голодний?
+      </div>
+
+      <div class="quiz-options" id="quizOptions">
+        <button class="option-btn" type="button" data-answer="A">А: Не їсти глазур</button>
+        <button class="option-btn" type="button" data-answer="B">Б: Тікати в духовку</button>
+        <button class="option-btn" type="button" data-answer="C">В: Завмерти статуєю</button>
+      </div>
+
+      <div class="explain-box" id="explainBox">
+        <div>
+          <strong>Правильна відповідь — В: Завмерти статуєю.</strong><br />
+          У духовці печуть, а глазур псувати шкода — коли ви завмираєте, вас легше прийняти за декор і врятуватися.
+        </div>
+        <button class="btn-secondary" id="continueAfterExplainBtn" type="button">Продовжити до раундів</button>
+      </div>
+
+      <div class="round-box" id="roundBox">
+        <div class="countdown" id="countdownText">5.0</div>
+        <div class="meter-wrap" title="Рівень руху в кадрі">
+          <div class="meter-fill" id="motionFill"></div>
+        </div>
+        <div class="sensitivity">
+          <span>Поріг руху</span>
+          <input id="motionRange" type="range" min="8" max="55" value="24" />
+          <span id="motionVal">24</span>
+        </div>
+      </div>
+
+      <div class="status" id="statusText">Очікуємо старт…</div>
+    </section>
+
+    <section class="result-card win-card" id="winCard">
+      <h2>Усі випробування пройдено!</h2>
+      <p>Ви довели, що гідні звання справжніх пряників Пряничкокраю.</p>
+      <div class="trophy-box">
+        <strong>Де схований трофей:</strong><br />
+        <strong>Жетон</strong> і <strong>лист</strong> чекають у <strong>біговій доріжці</strong>!
+      </div>
+      <button class="btn-secondary" id="restartWinBtn" type="button">Пройти ще раз</button>
+    </section>
+
+    <section class="result-card fail-card" id="failCard">
+      <h2>Раунд не зараховано</h2>
+      <p id="failText">Забагато руху під час завмирання — почніть етап заново!</p>
+      <button class="btn-secondary" id="restartFailBtn" type="button">Пройти ще раз</button>
+    </section>
+
+    <div class="controls">
+      <button class="btn-primary" id="startBtn" type="button">Почати фінал</button>
+      <button class="btn-ghost" id="fallbackBtn" type="button">Запасний варіант</button>
+    </div>
+  </main>
+
+  <canvas id="motionCanvas" width="96" height="72" style="display:none;"></canvas>
+
+  <audio id="audioQuiz" src="./imbyr/imbyr_1_quiz.wav" preload="auto"></audio>
+  <audio id="audioR1" src="./imbyr/imbyr_2_round1.wav" preload="auto"></audio>
+  <audio id="audioR2" src="./imbyr/imbyr_3_round2.wav" preload="auto"></audio>
+  <audio id="audioR3" src="./imbyr/imbyr_4_round3.wav" preload="auto"></audio>
+  <audio id="audioWin" src="./imbyr/imbyr_win.wav" preload="auto"></audio>
+
+  <script>
+    const MAX_WRONG_ANSWERS = 2;
+    const MAX_MOTION_SPIKES = 2;
+
+    const ROUNDS = [
+      {
+        audio: document.getElementById("audioR1"),
+        shortPose: "Переляканий пряничок",
+        label: "Раунд 1 з 3: Поза переляканого пряничка",
+        hint: "Руки вгору, очі по п’ять копійок — завмріть на 5 секунд!"
+      },
+      {
+        audio: document.getElementById("audioR2"),
+        shortPose: "Радісний пряничок",
+        label: "Раунд 2 з 3: Поза радісного пряничка",
+        hint: "Широка усмішка й святковий настрій — не ворушіться 5 секунд!"
+      },
+      {
+        audio: document.getElementById("audioR3"),
+        shortPose: "Сонний пряничок",
+        label: "Раунд 3 з 3: Поза сонного пряничка",
+        hint: "Останні 5 секунд — «засніть» статуєю, ніби вже бачите сни!"
+      }
+    ];
+
+    const IMG_VARIANTS = {
+      closed: ["./imbyr/imbyr_closed.jpg", "./imbyr/imbyr_closed.jpeg", "./imbyr/imbyr_closed.png"],
+      open: ["./imbyr/imbyr_open.jpg", "./imbyr/imbyr_open.jpeg", "./imbyr/imbyr_open.png"]
+    };
+
+    const audioQuiz = document.getElementById("audioQuiz");
+    const audioWin = document.getElementById("audioWin");
+    const allAudios = [audioQuiz, audioWin, ...ROUNDS.map((r) => r.audio)];
+
+    const mediaGrid = document.getElementById("mediaGrid");
+    const camBox = document.getElementById("camBox");
+    const camVideo = document.getElementById("camVideo");
+    const characterImg = document.getElementById("characterImg");
+    const speakingPill = document.getElementById("speakingPill");
+    const countdownOverlay = document.getElementById("countdownOverlay");
+    const countdownPose = document.getElementById("countdownPose");
+    const countdownNum = document.getElementById("countdownNum");
+    const countdownNote = document.getElementById("countdownNote");
+    const phaseLabel = document.getElementById("phaseLabel");
+    const quizQuestion = document.getElementById("quizQuestion");
+    const quizOptions = document.getElementById("quizOptions");
+    const explainBox = document.getElementById("explainBox");
+    const continueAfterExplainBtn = document.getElementById("continueAfterExplainBtn");
+    const roundBox = document.getElementById("roundBox");
+    const countdownText = document.getElementById("countdownText");
+    const motionFill = document.getElementById("motionFill");
+    const motionRange = document.getElementById("motionRange");
+    const motionVal = document.getElementById("motionVal");
+    const statusText = document.getElementById("statusText");
+    const startBtn = document.getElementById("startBtn");
+    const fallbackBtn = document.getElementById("fallbackBtn");
+    const restartWinBtn = document.getElementById("restartWinBtn");
+    const restartFailBtn = document.getElementById("restartFailBtn");
+    const gamePanel = document.getElementById("gamePanel");
+    const winCard = document.getElementById("winCard");
+    const failCard = document.getElementById("failCard");
+    const failText = document.getElementById("failText");
+    const motionCanvas = document.getElementById("motionCanvas");
+    const mCtx = motionCanvas.getContext("2d", { willReadFrequently: true });
+
+    let resolvedClosed = IMG_VARIANTS.closed[0];
+    let resolvedOpen = IMG_VARIANTS.open[0];
+    let sessionToken = 0;
+    let roundIndex = -1;
+    let wrongAnswers = 0;
+    let quizLocked = false;
+    let isEnded = false;
+    let mouthTimer = null;
+    let mouthOpen = false;
+    let camStream = null;
+    let roundInterval = null;
+    let activeTimeout = null;
+    let prevFrameData = null;
+
+    motionRange.addEventListener("input", () => {
+      motionVal.textContent = motionRange.value;
+    });
+
+    function resolveImage(variants, onFound) {
+      let i = 0;
+      const probe = new Image();
+      probe.onload = () => onFound(variants[i]);
+      probe.onerror = () => {
+        i += 1;
+        if (i < variants.length) probe.src = variants[i];
+      };
+      probe.src = variants[i];
+    }
+
+    resolveImage(IMG_VARIANTS.closed, (src) => {
+      resolvedClosed = src;
+      if (!mouthOpen) characterImg.src = src;
+    });
+    resolveImage(IMG_VARIANTS.open, (src) => {
+      resolvedOpen = src;
+    });
+
+    function setMouth(open) {
+      mouthOpen = open;
+      characterImg.src = open ? resolvedOpen : resolvedClosed;
+    }
+
+    function stopMouthAnimation() {
+      if (mouthTimer) {
+        clearInterval(mouthTimer);
+        mouthTimer = null;
+      }
+      speakingPill.classList.remove("active");
+      setMouth(false);
+    }
+
+    function startMouthAnimation(audioEl) {
+      stopMouthAnimation();
+      speakingPill.classList.add("active");
+      mouthTimer = setInterval(() => {
+        if (audioEl && !audioEl.paused && !audioEl.ended) {
+          setMouth(!mouthOpen);
+        } else {
+          stopMouthAnimation();
+        }
+      }, 240);
+    }
+
+    function playAudio(audioEl, token) {
+      return new Promise((resolve) => {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+        startMouthAnimation(audioEl);
+        const done = () => {
+          audioEl.removeEventListener("ended", done);
+          audioEl.removeEventListener("error", done);
+          stopMouthAnimation();
+          resolve();
+        };
+        audioEl.addEventListener("ended", done);
+        audioEl.addEventListener("error", done);
+        audioEl.play().catch(done);
+        if (token !== sessionToken) done();
+      });
+    }
+
+    function sleep(ms, token) {
+      return new Promise((resolve) => {
+        activeTimeout = setTimeout(() => resolve(token === sessionToken), ms);
+      });
+    }
+
+    async function prepPauseAndCountdown(poseTitle, token) {
+      countdownPose.textContent = poseTitle;
+      countdownOverlay.classList.add("show");
+      for (const n of ["5", "4", "3", "2", "1"]) {
+        if (token !== sessionToken) break;
+        countdownNum.textContent = n;
+        countdownNote.textContent = Number(n) > 3 ? "Пауза — займайте позу…" : "Завмирайте!";
+        const ok = await sleep(1000, token);
+        if (!ok) break;
+      }
+      countdownOverlay.classList.remove("show");
+      return token === sessionToken;
+    }
+
+    function updateSteps() {
+      for (let i = 0; i < 4; i++) {
+        const chip = document.getElementById(`step${i}`);
+        chip.classList.remove("current", "done");
+        if (isEnded && roundIndex >= ROUNDS.length) chip.classList.add("done");
+        else if (roundIndex === -1 && i === 0) chip.classList.add("current");
+        else if (roundIndex >= 0 && i === roundIndex + 1) chip.classList.add("current");
+        else if (roundIndex >= 0 && i <= roundIndex) chip.classList.add("done");
+      }
+    }
+
+    async function enableCamera() {
+      if (camStream) return true;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: 320, height: 240 },
+          audio: false
+        });
+        camVideo.srcObject = camStream;
+        await camVideo.play().catch(() => {});
+        camBox.classList.add("show");
+        mediaGrid.classList.add("with-cam");
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function stopRoundInterval() {
+      if (roundInterval) {
+        clearInterval(roundInterval);
+        roundInterval = null;
+      }
+    }
+
+    function stopCamera() {
+      stopRoundInterval();
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
+      camBox.classList.remove("show");
+      mediaGrid.classList.remove("with-cam");
+    }
+
+    function computeMotionScore() {
+      if (!camStream || camVideo.readyState < 2) return 0;
+      const w = motionCanvas.width;
+      const h = motionCanvas.height;
+      mCtx.drawImage(camVideo, 0, 0, w, h);
+      const frame = mCtx.getImageData(0, 0, w, h).data;
+
+      if (!prevFrameData) {
+        prevFrameData = new Uint8ClampedArray(frame);
+        return 0;
+      }
+
+      let diffSum = 0;
+      let pixels = 0;
+      for (let i = 0; i < frame.length; i += 16) {
+        const lumCurr = (frame[i] + frame[i + 1] + frame[i + 2]) / 3;
+        const lumPrev = (prevFrameData[i] + prevFrameData[i + 1] + prevFrameData[i + 2]) / 3;
+        diffSum += Math.abs(lumCurr - lumPrev);
+        pixels += 1;
+      }
+      prevFrameData.set(frame);
+      return Math.min(100, Math.round((diffSum / pixels) * 2.2));
+    }
+
+    function failRound(roundNum, spikes) {
+      isEnded = true;
+      sessionToken += 1;
+      if (activeTimeout) {
+        clearTimeout(activeTimeout);
+        activeTimeout = null;
+      }
+      stopCamera();
+      stopMouthAnimation();
+      countdownOverlay.classList.remove("show");
+      startBtn.disabled = false;
+      gamePanel.style.display = "none";
+      failText.textContent = `У раунді ${roundNum} зафіксовано ${spikes} рухів (ліміт — ${MAX_MOTION_SPIKES}). Раунд не зараховано — почніть заново!`;
+      failCard.classList.add("show");
+      statusText.textContent = "Раунд не зараховано.";
+    }
+
+    async function runFreezeRound(idx, token) {
+      roundIndex = idx;
+      updateSteps();
+      const round = ROUNDS[idx];
+
+      phaseLabel.textContent = round.label;
+      roundBox.classList.add("show");
+      countdownText.textContent = "5.0";
+      motionFill.style.width = "0%";
+      statusText.textContent = "Слухаємо Імбирочку…";
+
+      await playAudio(round.audio, token);
+      if (token !== sessionToken) return false;
+
+      const ready = await prepPauseAndCountdown(round.shortPose, token);
+      if (!ready) return false;
+
+      prevFrameData = null;
+      let remainingMs = 5000;
+      let spikes = 0;
+      const threshold = Number(motionRange.value);
+      const tickMs = 100;
+      statusText.textContent = round.hint;
+
+      return new Promise((resolve) => {
+        roundInterval = setInterval(() => {
+          if (token !== sessionToken || isEnded) {
+            stopRoundInterval();
+            resolve(false);
+            return;
+          }
+          remainingMs -= tickMs;
+          countdownText.textContent = Math.max(0, remainingMs / 1000).toFixed(1);
+
+          const score = computeMotionScore();
+          motionFill.style.width = `${score}%`;
+          if (score >= threshold) spikes += 1;
+
+          if (remainingMs <= 0) {
+            stopRoundInterval();
+            if (spikes > MAX_MOTION_SPIKES) {
+              failRound(idx + 1, spikes);
+              resolve(false);
+              return;
+            }
+            statusText.textContent = "Ідеально! Ви завмерли майже як справжні статуї!";
+            activeTimeout = setTimeout(() => resolve(token === sessionToken), 650);
+          }
+        }, tickMs);
+      });
+    }
+
+    function resetGameState() {
+      sessionToken += 1;
+      isEnded = false;
+      roundIndex = -1;
+      wrongAnswers = 0;
+      quizLocked = false;
+      prevFrameData = null;
+      if (activeTimeout) {
+        clearTimeout(activeTimeout);
+        activeTimeout = null;
+      }
+      stopCamera();
+      stopMouthAnimation();
+      countdownOverlay.classList.remove("show");
+      allAudios.forEach((a) => {
+        a.pause();
+        a.currentTime = 0;
+      });
+      quizQuestion.classList.remove("show");
+      quizOptions.classList.remove("show");
+      explainBox.classList.remove("show");
+      quizOptions.querySelectorAll(".option-btn").forEach((b) => {
+        b.classList.remove("right", "wrong");
+        b.disabled = false;
+      });
+      roundBox.classList.remove("show");
+      motionFill.style.width = "0%";
+      countdownText.textContent = "5.0";
+      winCard.classList.remove("show");
+      failCard.classList.remove("show");
+      gamePanel.style.display = "flex";
+      startBtn.disabled = false;
+      phaseLabel.textContent = "Натисніть «Почати фінал»";
+      statusText.textContent = "Стан скинуто — готово до старту.";
+      updateSteps();
+    }
+
+    async function startAllRounds(token) {
+      quizQuestion.classList.remove("show");
+      quizOptions.classList.remove("show");
+      explainBox.classList.remove("show");
+
+      const camOk = await enableCamera();
+      if (!camOk) {
+        statusText.textContent = "Камеру не відкрито — раунди йтимуть за таймером.";
+      }
+
+      for (let i = 0; i < ROUNDS.length; i++) {
+        if (token !== sessionToken) return;
+        const ok = await runFreezeRound(i, token);
+        if (!ok) return;
+      }
+
+      if (token === sessionToken) {
+        await finishQuest(token);
+      }
+    }
+
+    async function runStage() {
+      resetGameState();
+      const token = sessionToken;
+      startBtn.disabled = true;
+
+      phaseLabel.textContent = "Бліц-перевірка";
+      quizQuestion.classList.add("show");
+      statusText.textContent = "Слухаємо запитання Імбирочки…";
+      await playAudio(audioQuiz, token);
+      if (token !== sessionToken) return;
+
+      quizOptions.classList.add("show");
+      statusText.textContent = "Оберіть правильний варіант (А, Б або В).";
+    }
+
+    async function finishQuest(token = sessionToken) {
+      sessionToken = token;
+      isEnded = true;
+      roundIndex = ROUNDS.length;
+      updateSteps();
+      stopCamera();
+      stopMouthAnimation();
+      countdownOverlay.classList.remove("show");
+
+      startBtn.disabled = true;
+      gamePanel.style.display = "none";
+      winCard.classList.add("show");
+      statusText.textContent = "Фінал завершено.";
+
+      await playAudio(audioWin, token);
+    }
+
+    startBtn.addEventListener("click", runStage);
+    restartWinBtn.addEventListener("click", runStage);
+    restartFailBtn.addEventListener("click", runStage);
+    fallbackBtn.addEventListener("click", () => finishQuest(sessionToken + 1));
+    continueAfterExplainBtn.addEventListener("click", () => startAllRounds(sessionToken));
+
+    quizOptions.querySelectorAll(".option-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (isEnded || quizLocked) return;
+        const token = sessionToken;
+
+        if (btn.dataset.answer === "C") {
+          quizLocked = true;
+          btn.classList.add("right");
+          statusText.textContent = "Правильно! Вмикаємо камеру…";
+          activeTimeout = setTimeout(() => startAllRounds(token), 450);
+          return;
+        }
+
+        wrongAnswers += 1;
+        btn.classList.add("wrong");
+        btn.disabled = true;
+
+        if (wrongAnswers >= MAX_WRONG_ANSWERS) {
+          quizLocked = true;
+          const rightBtn = quizOptions.querySelector('[data-answer="C"]');
+          if (rightBtn) rightBtn.classList.add("right");
+          explainBox.classList.add("show");
+          statusText.textContent = "2 помилки — відкрито правильну відповідь і пояснення.";
+        } else {
+          statusText.textContent = "Не зовсім! Залишилась 1 спроба до підказки — перечитай запитання вище.";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
