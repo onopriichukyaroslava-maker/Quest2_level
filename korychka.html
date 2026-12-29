@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Коричка — Етап 1 | Пряничкокрай</title>
+  <style>
+    :root {
+      --bg: #241410;
+      --card: #351f19;
+      --card-soft: #462a22;
+      --text: #fff5f0;
+      --muted: #e6cbc0;
+      --accent: #e51d74;
+      --btn-from: #f49d7a;
+      --btn-to: #f3b36b;
+      --ok: #6fd39b;
+      --border: rgba(255, 245, 240, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #4b2b22 0%, var(--bg) 68%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .badge {
+      align-self: flex-start;
+      background: rgba(229, 29, 116, 0.2);
+      color: #ff8dc0;
+      border: 1px solid rgba(229, 29, 116, 0.55);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .stage-box {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 245, 240, 0.35);
+      background: #fff3ee;
+      aspect-ratio: 3 / 4;
+      max-height: 390px;
+      width: 100%;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .stage-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .speaking-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(36, 20, 16, 0.86);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #ff9bc7;
+      display: none;
+    }
+
+    .speaking-pill.active {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(36, 20, 16, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 76px;
+      font-weight: 900;
+      color: #fff5f0;
+      text-shadow: 0 6px 24px rgba(229, 29, 116, 0.85);
+    }
+
+    .countdown-overlay.show {
+      display: flex;
+    }
+
+    .rounds {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .round-chip {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      transition: 0.2s ease;
+    }
+
+    .round-chip.current {
+      border-color: var(--accent);
+      background: rgba(229, 29, 116, 0.22);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .round-chip.done {
+      background: rgba(111, 211, 155, 0.16);
+      border-color: rgba(111, 211, 155, 0.55);
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .panel {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .prompt-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .prompt-phrase {
+      font-size: 15px;
+      color: #ff9bc7;
+      margin: 0;
+    }
+
+    .meter-wrap {
+      width: 100%;
+      height: 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--btn-to), var(--accent));
+      transition: width 0.07s linear;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.1s linear;
+    }
+
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      flex: 1 1 100%;
+      background: linear-gradient(135deg, var(--btn-from), var(--btn-to));
+      color: #241410;
+    }
+
+    .btn-secondary {
+      flex: 1 1 100%;
+      background: var(--accent);
+      color: #fff5f0;
+    }
+
+    .btn-ghost {
+      flex: 1 1 100%;
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      font-size: 13px;
+      padding: 10px;
+    }
+
+    .sensitivity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sensitivity input { flex: 1; accent-color: var(--accent); }
+
+    .win-card {
+      display: none;
+      background: rgba(111, 211, 155, 0.12);
+      border: 1px solid rgba(111, 211, 155, 0.45);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .win-card.show {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .win-card h2 {
+      margin: 0;
+      color: var(--ok);
+      font-size: 22px;
+    }
+
+    .win-card p {
+      margin: 0;
+      color: var(--text);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <span class="badge">Пряничкокрай • Етап 1 з 3</span>
+      <h1>Коричка</h1>
+      <p class="subtitle">Перевірка на Пряничність: доведіть голосом, що ви справжні пряники!</p>
+    </header>
+
+    <section class="stage-box">
+      <img id="characterImg" src="./korychka/korychka_closed.jpg" alt="Коричка" />
+      <div id="speakingPill" class="speaking-pill">● Говорить</div>
+      <div id="countdownOverlay" class="countdown-overlay">3</div>
+    </section>
+
+    <section class="rounds" aria-label="Етапи голосу">
+      <div class="round-chip" id="chip0">1. Щасливо</div>
+      <div class="round-chip" id="chip1">2. Суворо</div>
+      <div class="round-chip" id="chip2">3. Як в опері</div>
+    </section>
+
+    <section class="panel" id="gamePanel">
+      <p class="prompt-title" id="promptTitle">Натисніть «Почати перевірку»</p>
+      <p class="prompt-phrase" id="promptPhrase">Коричка привітається, а потім перед кожним підходом буде відлік 3-2-1.</p>
+
+      <div class="meter-wrap" title="Рівень мікрофона">
+        <div class="meter-fill" id="meterFill"></div>
+      </div>
+      <div class="progress-wrap" title="Зарахування поточного підходу">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="sensitivity">
+        <span>Поріг мікрофона</span>
+        <input id="thresholdRange" type="range" min="8" max="60" value="22" />
+        <span id="thresholdVal">22</span>
+      </div>
+
+      <div class="status" id="statusText">Очікуємо старт…</div>
+    </section>
+
+    <section class="win-card" id="winCard">
+      <h2>Етап 1 пройдено!</h2>
+      <p>
+        Пряничність зараховано! Шукайте наступну NFC-мітку — <strong>Кардамончика</strong>!
+      </p>
+      <button class="btn-secondary" id="restartBtn" type="button">Пройти ще раз</button>
+    </section>
+
+    <div class="controls">
+      <button class="btn-primary" id="startBtn" type="button">Почати перевірку</button>
+      <button class="btn-ghost" id="fallbackBtn" type="button">Запасний варіант</button>
+    </div>
+  </main>
+
+  <audio id="audioIntro" src="./korychka/korychka_1.wav" preload="auto"></audio>
+  <audio id="audioOutro" src="./korychka/korychka_2.wav" preload="auto"></audio>
+
+  <script>
+    const ROUNDS = [
+      { title: "Підхід 1 з 3: Щасливо!", phrase: "«Ми — пряники!» — так, ніби ви щасливі, бо вас не з’їли!", holdMs: 1100 },
+      { title: "Підхід 2 з 3: Суворо й по-діловому", phrase: "«Ми — пряники!» — серйозно, чітко й без зайвих емоцій.", holdMs: 1100 },
+      { title: "Підхід 3 з 3: Як в опері!", phrase: "«Ми — пряники!» — потужно, драматично й з вібрато!", holdMs: 1200 }
+    ];
+
+    const IMG_VARIANTS = {
+      closed: ["./korychka/korychka_closed.jpg", "./korychka/korychka_closed.jpeg", "./korychka/korychka_closed.png"],
+      open: ["./korychka/korychka_open.jpg", "./korychka/korychka_open.jpeg", "./korychka/korychka_open.png"]
+    };
+
+    const imgEl = document.getElementById("characterImg");
+    const speakingPill = document.getElementById("speakingPill");
+    const countdownOverlay = document.getElementById("countdownOverlay");
+    const promptTitle = document.getElementById("promptTitle");
+    const promptPhrase = document.getElementById("promptPhrase");
+    const meterFill = document.getElementById("meterFill");
+    const progressFill = document.getElementById("progressFill");
+    const statusText = document.getElementById("statusText");
+    const startBtn = document.getElementById("startBtn");
+    const fallbackBtn = document.getElementById("fallbackBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const winCard = document.getElementById("winCard");
+    const gamePanel = document.getElementById("gamePanel");
+    const thresholdRange = document.getElementById("thresholdRange");
+    const thresholdVal = document.getElementById("thresholdVal");
+
+    const audioIntro = document.getElementById("audioIntro");
+    const audioOutro = document.getElementById("audioOutro");
+
+    let resolvedClosed = IMG_VARIANTS.closed[0];
+    let resolvedOpen = IMG_VARIANTS.open[0];
+    let currentRound = 0;
+    let sessionToken = 0;
+    let isListening = false;
+    let isFinished = false;
+    let holdAccumMs = 0;
+    let lastFrameTime = 0;
+    let mouthTimer = null;
+    let mouthOpen = false;
+    let audioCtx = null;
+    let analyser = null;
+    let micStream = null;
+    let rafId = null;
+
+    thresholdRange.addEventListener("input", () => {
+      thresholdVal.textContent = thresholdRange.value;
+    });
+
+    function resolveImage(variants, onFound) {
+      let i = 0;
+      const probe = new Image();
+      probe.onload = () => onFound(variants[i]);
+      probe.onerror = () => {
+        i += 1;
+        if (i < variants.length) {
+          probe.src = variants[i];
+        }
+      };
+      probe.src = variants[i];
+    }
+
+    resolveImage(IMG_VARIANTS.closed, (src) => {
+      resolvedClosed = src;
+      if (!mouthOpen) imgEl.src = src;
+    });
+    resolveImage(IMG_VARIANTS.open, (src) => {
+      resolvedOpen = src;
+    });
+
+    function setMouth(open) {
+      mouthOpen = open;
+      imgEl.src = open ? resolvedOpen : resolvedClosed;
+    }
+
+    function stopMouthAnimation() {
+      if (mouthTimer) {
+        clearInterval(mouthTimer);
+        mouthTimer = null;
+      }
+      speakingPill.classList.remove("active");
+      setMouth(false);
+    }
+
+    function startMouthAnimation(audioEl) {
+      stopMouthAnimation();
+      speakingPill.classList.add("active");
+      mouthTimer = setInterval(() => {
+        if (audioEl && !audioEl.paused && !audioEl.ended) {
+          setMouth(!mouthOpen);
+        } else {
+          stopMouthAnimation();
+        }
+      }, 240);
+    }
+
+    function playAudio(audioEl, token) {
+      return new Promise((resolve) => {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+        startMouthAnimation(audioEl);
+        const done = () => {
+          audioEl.removeEventListener("ended", done);
+          audioEl.removeEventListener("error", done);
+          stopMouthAnimation();
+          resolve();
+        };
+        audioEl.addEventListener("ended", done);
+        audioEl.addEventListener("error", done);
+        audioEl.play().catch(done);
+        if (token !== sessionToken) done();
+      });
+    }
+
+    function sleep(ms, token) {
+      return new Promise((resolve) => {
+        setTimeout(() => resolve(token === sessionToken), ms);
+      });
+    }
+
+    async function countdown321(token) {
+      countdownOverlay.classList.add("show");
+      for (const n of ["3", "2", "1"]) {
+        if (token !== sessionToken) break;
+        countdownOverlay.textContent = n;
+        const ok = await sleep(850, token);
+        if (!ok) break;
+      }
+      countdownOverlay.classList.remove("show");
+      return token === sessionToken;
+    }
+
+    function updateChips() {
+      for (let i = 0; i < 3; i++) {
+        const chip = document.getElementById(`chip${i}`);
+        chip.classList.remove("current", "done");
+        if (isFinished || i < currentRound) chip.classList.add("done");
+        else if (i === currentRound) chip.classList.add("current");
+      }
+    }
+
+    async function setupMic() {
+      if (analyser) return true;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        const source = audioCtx.createMediaStreamSource(micStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        source.connect(analyser);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function stopMic() {
+      if (micStream) {
+        micStream.getTracks().forEach((t) => t.stop());
+        micStream = null;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      analyser = null;
+    }
+
+    function waitForVoiceRound(round, token) {
+      return new Promise((resolve) => {
+        holdAccumMs = 0;
+        lastFrameTime = 0;
+        progressFill.style.width = "0%";
+        isListening = true;
+
+        const tick = (now) => {
+          if (token !== sessionToken || !isListening || isFinished) {
+            cancelAnimationFrame(rafId);
+            resolve(false);
+            return;
+          }
+          if (!lastFrameTime) lastFrameTime = now;
+          const dt = Math.min(now - lastFrameTime, 120);
+          lastFrameTime = now;
+
+          let level = 0;
+          if (analyser) {
+            const data = new Uint8Array(analyser.frequencyBinCount);
+            analyser.getByteTimeDomainData(data);
+            let sum = 0;
+            for (let i = 0; i < data.length; i++) {
+              const v = (data[i] - 128) / 128;
+              sum += v * v;
+            }
+            level = Math.min(100, Math.round(Math.sqrt(sum / data.length) * 260));
+          }
+
+          meterFill.style.width = `${level}%`;
+          const threshold = Number(thresholdRange.value);
+
+          if (level >= threshold) {
+            holdAccumMs = Math.min(round.holdMs, holdAccumMs + dt);
+            setMouth(true);
+            statusText.textContent = "Чудово! Тримайте голос…";
+          } else {
+            holdAccumMs = Math.max(0, holdAccumMs - dt * 0.45);
+            setMouth(false);
+          }
+
+          progressFill.style.width = `${Math.round((holdAccumMs / round.holdMs) * 100)}%`;
+
+          if (holdAccumMs >= round.holdMs) {
+            isListening = false;
+            setMouth(false);
+            resolve(true);
+            return;
+          }
+          rafId = requestAnimationFrame(tick);
+        };
+
+        rafId = requestAnimationFrame(tick);
+      });
+    }
+
+    function resetGameState() {
+      sessionToken += 1;
+      isListening = false;
+      isFinished = false;
+      currentRound = 0;
+      holdAccumMs = 0;
+      cancelAnimationFrame(rafId);
+      stopMouthAnimation();
+      countdownOverlay.classList.remove("show");
+      audioIntro.pause();
+      audioOutro.pause();
+      audioIntro.currentTime = 0;
+      audioOutro.currentTime = 0;
+      meterFill.style.width = "0%";
+      progressFill.style.width = "0%";
+      winCard.classList.remove("show");
+      gamePanel.style.display = "flex";
+      startBtn.disabled = false;
+      promptTitle.textContent = "Натисніть «Почати перевірку»";
+      promptPhrase.textContent = "Коричка привітається, а потім перед кожним підходом буде відлік 3-2-1.";
+      statusText.textContent = "Стан скинуто — готово до старту.";
+      updateChips();
+    }
+
+    async function runStage() {
+      resetGameState();
+      const token = sessionToken;
+      startBtn.disabled = true;
+
+      statusText.textContent = "Слухаємо Коричку…";
+      await playAudio(audioIntro, token);
+      if (token !== sessionToken) return;
+
+      const micOk = await setupMic();
+      statusText.textContent = micOk ? "Мікрофон готовий!" : "Мікрофон недоступний — можна скористатися «Запасний варіант».";
+
+      for (let i = 0; i < ROUNDS.length; i++) {
+        if (token !== sessionToken) return;
+        currentRound = i;
+        updateChips();
+        const r = ROUNDS[i];
+        promptTitle.textContent = r.title;
+        promptPhrase.textContent = r.phrase;
+
+        const ready = await countdown321(token);
+        if (!ready) return;
+
+        statusText.textContent = "Скажіть хором «Ми — пряники!»";
+        const passed = await waitForVoiceRound(r, token);
+        if (!passed) return;
+      }
+
+      await finishStage(token);
+    }
+
+    async function finishStage(token = sessionToken) {
+      sessionToken = token;
+      isFinished = true;
+      isListening = false;
+      cancelAnimationFrame(rafId);
+      stopMic();
+      stopMouthAnimation();
+      countdownOverlay.classList.remove("show");
+      updateChips();
+
+      gamePanel.style.display = "none";
+      winCard.classList.add("show");
+      startBtn.disabled = true;
+      statusText.textContent = "Етап успішно завершено.";
+
+      await playAudio(audioOutro, token);
+    }
+
+    startBtn.addEventListener("click", runStage);
+    restartBtn.addEventListener("click", runStage);
+    fallbackBtn.addEventListener("click", () => finishStage(sessionToken + 1));
+  </script>
+</body>
+</html>
